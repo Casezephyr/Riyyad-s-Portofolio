@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riyyad Portfolio</title>
+    <!-- Apply the saved theme before anything is drawn, so there is no flash -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="icon" type="image/x-icon" href="GRAPHIC/Icon.png">
+    <!-- Fonts: Inter Tight (headings) & Inter (text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                screens: {
+                    'xs': '480px',
+                    'sm': '640px',
+                    'md': '768px',
+                    'lg': '1024px',
+                    'xl': '1280px',
+                    '2xl': '1536px',
+                    '3xl': '1920px',
+                    '4xl': '2560px',
+                },
+                extend: {
+                    colors: {
+                        // Colors come from CSS variables, so light & dark mode share one set of class names
+                        paper: 'rgb(var(--paper) / <alpha-value>)',
+                        ink: 'rgb(var(--ink) / <alpha-value>)',
+                        muted: 'rgb(var(--muted) / <alpha-value>)',
+                        soft: 'rgb(var(--soft) / <alpha-value>)',
+                        rule: 'rgb(var(--rule) / <alpha-value>)',
+                        wash: 'rgb(var(--wash) / <alpha-value>)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                        display: ['"Inter Tight"', 'Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { overflow-y: scroll; }
+
+        /* ---------- THEME COLORS (R G B) ---------- */
+        :root {
+            --paper: 255 255 255;
+            --ink: 0 0 0;
+            --muted: 107 107 107;
+            --soft: 64 64 64;
+            --rule: 226 226 226;
+            --wash: 243 243 243;
+            --fade: 181 181 181;   /* faded rows / names on hover */
+            --sep: 208 208 208;    /* "/" between client names */
+            color-scheme: light;
+        }
+        html.dark {
+            --paper: 12 12 12;
+            --ink: 240 240 240;
+            --muted: 150 150 150;
+            --soft: 200 200 200;
+            --rule: 44 44 44;
+            --wash: 28 28 28;
+            --fade: 82 82 82;
+            --sep: 70 70 70;
+            color-scheme: dark;
+        }
+        /* Smooth color change when switching theme */
+        html.theme-anim body, html.theme-anim header, html.theme-anim header *, html.theme-anim main *, html.theme-anim footer * {
+            transition: background-color .35s ease, color .35s ease, border-color .35s ease !important;
+        }
+
+        /* Thin scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgb(var(--paper)); }
+        ::-webkit-scrollbar-thumb { background: rgb(var(--rule)); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted)); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Tab Transition */
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .tab-content.active-tab {
+            display: block !important;
+            animation: tabFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .tab-content.tab-leaving {
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        /* Soft fade when the Work filter changes */
+        .fade-swap { transition: opacity 0.22s ease, transform 0.22s ease; }
+        .fade-swap.is-fading { opacity: 0; transform: translateY(6px); }
+
+        /* Slideshow */
+        .slide-item {
+            opacity: 0;
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .slide-item.active-slide { opacity: 1; pointer-events: auto; }
+
+        /* Intro */
+        #intro-screen { transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out; }
+        #intro-text { transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out; }
+
+        /* Underline for active nav & filter */
+        .is-active { color: rgb(var(--ink)); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+
+        /* Client list: the "/" separator is added automatically, so just add one span line */
+        .client-item { cursor: pointer; transition: color .2s; }
+        .client-item:not(:last-child)::after { content: " /"; color: rgb(var(--sep)); }
+        .client-list:hover .client-item { color: rgb(var(--fade)); }
+        .client-list .client-item:hover { color: rgb(var(--ink)); }
+
+        /* Index rows: all rows fade, the hovered one stays black (A24 style) */
+        .index-list:hover .index-row { color: rgb(var(--fade)); }
+        .index-list .index-row:hover { color: rgb(var(--ink)); }
+
+        /* Image preview that follows the cursor */
+        #hover-preview {
+            position: fixed; top: 0; left: 0; z-index: 60;
+            pointer-events: none; opacity: 0;
+            transition: opacity .15s ease;
+        }
+        #hover-preview.show { opacity: 1; }
+
+        /* Rotating words on the Welcome opening */
+        .ticker { position: relative; overflow: hidden; height: 1.5em; line-height: 1.5em; }
+        .ticker span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform .6s cubic-bezier(0.16, 1, 0.3, 1), opacity .6s ease; }
+        .ticker span.out { transform: translateY(-100%); opacity: 0; }
+        .ticker span.in { transform: translateY(100%); opacity: 0; transition: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink font-sans antialiased min-h-screen selection:bg-ink selection:text-paper flex flex-col">
+
+    <!-- INTRO -->
+    <div id="intro-screen" class="fixed inset-0 z-[100] bg-paper flex items-center justify-center pointer-events-auto">
+        <h1 id="intro-text" class="font-display text-5xl sm:text-7xl md:text-8xl font-semibold tracking-tight text-ink opacity-0 translate-y-2">
+            Hello
+        </h1>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 bg-paper/95 backdrop-blur border-b border-ink">
+        <div class="w-full max-w-[1800px] 4xl:max-w-[2400px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-16 2xl:h-20 flex items-center gap-3 sm:gap-6">
+            <a href="#welcome" onclick="switchTab('welcome')" class="font-display text-lg sm:text-xl 2xl:text-2xl font-bold tracking-tight shrink-0 hover:opacity-60 transition-opacity">
+                <span class="sm:hidden">Riyyad</span><span class="hidden sm:inline">Riyyad Harfad Hidayat</span>
+            </a>
+            <nav class="ml-auto min-w-0 flex items-center gap-4 sm:gap-8 text-sm sm:text-[15px] 2xl:text-lg overflow-x-auto flex-nowrap no-scrollbar py-2">
+                <!-- On phones the name on the left already leads to Welcome, so this link hides to save space -->
+                <a href="#welcome" id="nav-welcome" onclick="switchTab('welcome')" class="nav-link is-active hidden sm:inline shrink-0 hover:text-ink transition-colors">Welcome</a>
+                <a href="#work" id="nav-work" onclick="switchTab('work')" class="nav-link text-muted shrink-0 hover:text-ink transition-colors">Work</a>
+                <a href="#profile" id="nav-profile" onclick="switchTab('profile')" class="nav-link text-muted shrink-0 hover:text-ink transition-colors">Profile</a>
+                <a href="#client" id="nav-client" onclick="switchTab('client')" class="nav-link text-muted shrink-0 hover:text-ink transition-colors">Client</a>
+                <a href="#contact" id="nav-contact" onclick="switchTab('contact')" class="nav-link text-muted shrink-0 hover:text-ink transition-colors">Contact</a>
+            </nav>
+            <!-- Light / dark switch -->
+            <button id="theme-toggle" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch to dark mode" class="shrink-0 w-8 h-8 sm:w-9 sm:h-9 -mr-1 rounded-full flex items-center justify-center hover:bg-wash transition-colors">
+                <svg viewBox="0 0 20 20" class="w-[18px] h-[18px]" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M10 2 a8 8 0 0 1 0 16 z" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-[1800px] 4xl:max-w-[2400px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 sm:pt-10 pb-20 grow">
+
+        <!-- ============ WELCOME ============ -->
+        <section id="tab-welcome" class="tab-content active-tab">
+
+            <!-- Opening (in the style of fionayumikayayan.com/work) -->
+            <div class="mb-14 sm:mb-20">
+                <!-- Rotating word columns. The words live in the JS section "TICKER" -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-6 text-lg sm:text-xl 2xl:text-2xl pb-10 sm:pb-16">
+                    <button onclick="switchTab('work')" class="text-left group">
+                        <span class="block font-medium">Work</span>
+                        <span class="ticker block text-muted group-hover:text-ink transition-colors" data-set="work"></span>
+                    </button>
+                    <button onclick="switchTab('profile')" class="text-left group">
+                        <span class="block font-medium">Profile</span>
+                        <span class="ticker block text-muted group-hover:text-ink transition-colors" data-set="profile"></span>
+                    </button>
+                    <button onclick="switchTab('client')" class="text-left group">
+                        <span class="block font-medium">Client</span>
+                        <span class="ticker block text-muted group-hover:text-ink transition-colors" data-set="client"></span>
+                    </button>
+                    <button onclick="switchTab('contact')" class="text-left group">
+                        <span class="block font-medium">Contact</span>
+                        <span class="ticker block text-muted group-hover:text-ink transition-colors" data-set="contact"></span>
+                    </button>
+                </div>
+
+                <h1 class="font-display text-[19vw] sm:text-[16vw] lg:text-[13vw] 4xl:text-[11vw] font-semibold tracking-[-0.05em] leading-[0.85] -ml-[0.04em]">Welcome</h1>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-10 sm:pt-14">
+                    <p class="lg:col-span-7 font-display text-2xl sm:text-4xl 2xl:text-5xl font-medium tracking-tight leading-[1.1]">
+                        I tell stories through motion, 3D, code, video and photography, turning ideas into visuals people can feel.
+                    </p>
+                    <div class="lg:col-span-4 lg:col-start-9 space-y-4 text-base sm:text-lg leading-relaxed text-soft">
+                        <p>Since 2023 I’ve worked across music, fashion and exhibitions, from visual jockeying at Jakarta Fashion Week to solo shows in Indonesia, Japan and the Philippines.</p>
+                        <p>For new projects: <a href="mailto:riyyadh1@gmail.com" class="text-ink underline underline-offset-4 hover:opacity-60 transition-opacity">riyyadh1@gmail.com</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured slideshow (8 random works) -->
+            <div id="slideshow-view">
+                <div id="slides-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] bg-wash overflow-hidden cursor-pointer">
+                    <!-- Slides are injected by JS -->
+                </div>
+                <div class="flex items-start justify-between gap-6 pt-4 sm:pt-5">
+                    <div class="min-w-0">
+                        <p id="slide-meta" class="text-sm sm:text-base text-muted"></p>
+                        <h2 id="slide-title" class="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.05] mt-1 break-words"></h2>
+                    </div>
+                    <div class="flex items-center gap-4 shrink-0 text-sm sm:text-base pt-1">
+                        <span id="slide-counter" class="text-muted tabular-nums"></span>
+                        <button onclick="prevSlide()" aria-label="Previous" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink flex items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8592;</button>
+                        <button onclick="nextSlide()" aria-label="Next" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink flex items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8594;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next page -->
+            <a href="#work" onclick="switchTab('work')" class="group flex items-baseline justify-between gap-6 border-t border-ink mt-20 sm:mt-28 pt-5">
+                <span class="text-base sm:text-lg text-muted">Next</span>
+                <span class="font-display text-5xl sm:text-7xl 2xl:text-8xl font-semibold tracking-tight leading-none group-hover:opacity-60 transition-opacity">Work &#8594;</span>
+            </a>
+        </section>
+
+        <!-- ============ WORK ============ -->
+        <section id="tab-work" class="tab-content hidden">
+            <div class="border-b border-ink pb-3 mb-6 sm:mb-8">
+                <h1 class="font-display text-5xl sm:text-7xl 2xl:text-8xl font-semibold tracking-tight leading-none">Work</h1>
+            </div>
+
+            <!-- FILTER (built automatically from projectsData) -->
+            <div id="filter-bar" class="flex flex-wrap gap-x-5 sm:gap-x-7 gap-y-2 text-base sm:text-lg mb-12 sm:mb-16">
+                <!-- Filter buttons are injected by JS -->
+            </div>
+
+            <div id="work-content" class="fade-swap">
+                <!-- CATEGORY VIEW: horizontal scrolling rows -->
+                <div id="category-view" class="hidden space-y-14 sm:space-y-20 mb-16 sm:mb-24">
+                    <div id="client-section-block">
+                        <div class="flex items-end justify-between gap-4 mb-5">
+                            <h2 id="category-client-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Client &amp; commercial</h2>
+                            <div class="flex items-center gap-3">
+                                <span id="client-count-badge" class="text-sm text-muted">0 works</span>
+                                <button onclick="scrollStrip('client-grid', -1)" aria-label="Scroll left" class="hidden sm:flex w-9 h-9 rounded-full border border-ink items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8592;</button>
+                                <button onclick="scrollStrip('client-grid', 1)" aria-label="Scroll right" class="hidden sm:flex w-9 h-9 rounded-full border border-ink items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8594;</button>
+                            </div>
+                        </div>
+                        <div id="client-grid" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-4 sm:scroll-px-0 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+                    </div>
+
+                    <div id="personal-section-block">
+                        <div class="flex items-end justify-between gap-4 mb-5">
+                            <h2 id="category-personal-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Personal &amp; experimental</h2>
+                            <div class="flex items-center gap-3">
+                                <span id="personal-count-badge" class="text-sm text-muted">0 works</span>
+                                <button onclick="scrollStrip('personal-grid', -1)" aria-label="Scroll left" class="hidden sm:flex w-9 h-9 rounded-full border border-ink items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8592;</button>
+                                <button onclick="scrollStrip('personal-grid', 1)" aria-label="Scroll right" class="hidden sm:flex w-9 h-9 rounded-full border border-ink items-center justify-center hover:bg-ink hover:text-paper transition-colors">&#8594;</button>
+                            </div>
+                        </div>
+                        <div id="personal-grid" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-4 sm:scroll-px-0 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+                    </div>
+                </div>
+
+                <!-- INDEX OF ALL WORKS (like A24's "All films" list) -->
+                <div>
+                    <h2 id="index-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight mb-5">All works</h2>
+                    <div class="hidden md:grid grid-cols-[9rem_minmax(0,2.4fr)_minmax(0,1.3fr)_8rem_8rem] gap-6 text-sm text-muted border-b border-ink pb-2">
+                        <span>Category</span><span>Work</span><span>Discipline</span><span>For</span><span>Made</span>
+                    </div>
+                    <div id="index-list" class="index-list"></div>
+                </div>
+            </div>
+
+            <!-- Next page -->
+            <a href="#profile" onclick="switchTab('profile')" class="group flex items-baseline justify-between gap-6 border-t border-ink mt-20 sm:mt-28 pt-5">
+                <span class="text-base sm:text-lg text-muted">Next</span>
+                <span class="font-display text-5xl sm:text-7xl 2xl:text-8xl font-semibold tracking-tight leading-none group-hover:opacity-60 transition-opacity">Profile &#8594;</span>
+            </a>
+        </section>
+
+        <!-- ============ PROFILE ============ -->
+        <section id="tab-profile" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-14 items-start pb-14 sm:pb-20 border-b border-ink">
+                <div class="md:col-span-2 space-y-6">
+                    <p class="font-display text-3xl sm:text-5xl 2xl:text-6xl font-semibold tracking-tight leading-[1.05]">
+                        My name is Riyyad Harfad Hidayat. People call me iyyad.
+                    </p>
+                    <p class="text-base sm:text-lg 2xl:text-xl leading-relaxed max-w-2xl text-soft">
+                        I always like to tell stories that I can change through interesting visual media and convey them well. I am a person who likes to experiment, explore and is always happy when I am in a new place because I can learn from another perspective.
+                    </p>
+                </div>
+                <figure class="w-full max-w-sm mx-auto md:mx-0 md:ml-auto">
+                    <div class="aspect-[3/4] bg-wash overflow-hidden">
+                        <img src="Bio\Riyyad Harfad Hidayat.jpg" alt="Riyyad Harfad Hidayat" class="w-full h-full object-cover">
+                    </div>
+                    <figcaption class="text-sm text-muted pt-2">Riyyad Harfad Hidayat (iyyad)</figcaption>
+                </figure>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 pt-12 sm:pt-16">
+                <div class="space-y-14">
+                    <!-- SOLO EXHIBITION -->
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight mb-4">Solo exhibition</h2>
+                        <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 text-sm text-muted border-b border-ink pb-2">
+                            <span>Year</span><span>Exhibition</span><span>Country</span>
+                        </div>
+                        <div class="text-[15px] sm:text-base">
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2023</span>
+                                <span>Lebih Jauh Exhibition CIPTA, RASA, DAN KARSA</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2023</span>
+                                <span>Resepsi Visual Exhibition</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2025</span>
+                                <span>LOGOTYPE &amp; 3D EXHIBITION GREEDY DUST</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>Where the Tree Huggers Stand</span>
+                                <span class="text-muted">JPN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>Rumpun Oita, Feeling Reality through Empathy</span>
+                                <span class="text-muted">JPN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>Projection Jam: Bahay-Bahayan, Desing Weeek Philippines</span>
+                                <span class="text-muted">PHL</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>ART & RESILIENCE: SUMUD OF PALESTINE</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GROUP EXHIBITION -->
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight mb-4">Group exhibition</h2>
+                        <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 text-sm text-muted border-b border-ink pb-2">
+                            <span>Year</span><span>Exhibition</span><span>Country</span>
+                        </div>
+                        <div class="text-[15px] sm:text-base">
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>BANDUNG ZINE FEST 26</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>BDG LIGHTS 2026</span>
+                                <span class="text-muted">IDN</span>
+                            </div>
+                            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] gap-4 py-3 border-b border-rule">
+                                <span class="text-muted tabular-nums">2026</span>
+                                <span>Asia Mapping Art Contest 2026</span>
+                                <span class="text-muted">WORLDWIDE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHRONOLOGICAL EXPERIENCE -->
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight mb-4">Chronological experience</h2>
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left text-[15px] sm:text-base">
+                            <thead>
+                                <tr class="border-b border-ink text-sm text-muted">
+                                    <th class="pb-2 pr-4 font-normal w-14">Year</th>
+                                    <th class="pb-2 pr-4 font-normal">Role</th>
+                                    <th class="pb-2 font-normal">Project / event</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-rule">
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2023</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Video Director</td>
+                                    <td class="py-3 align-top">CROWDHEAD</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2023</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Photographer &amp; Video Director</td>
+                                    <td class="py-3 align-top">Lebih Jauh Exhibition</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2024</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Creative Division Coordinator</td>
+                                    <td class="py-3 align-top">Pandang Exhibition</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2024</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Visual Jockey &amp; Motion Graphic</td>
+                                    <td class="py-3 align-top">JFW 2025 Jakarta Fashion Week</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2024</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Installation Build Assistant</td>
+                                    <td class="py-3 align-top">OURCHETYPE</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2025</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Video Editor &amp; Photographer</td>
+                                    <td class="py-3 align-top">Cruising</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2025</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Visual Jockey</td>
+                                    <td class="py-3 align-top">Indonesia Mods Mayday 2025</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2025</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Exhibition Director</td>
+                                    <td class="py-3 align-top">Endgame Exhibition</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2025</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Motion Graphic</td>
+                                    <td class="py-3 align-top">JFW 2026 Jakarta Fashion Week</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 text-muted tabular-nums align-top">2026</td>
+                                    <td class="py-3 pr-4 text-soft align-top">Motion Graphic &amp; Visual Jockey</td>
+                                    <td class="py-3 align-top">BALCONY SHOWCASE</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CLIENT ============ -->
+        <section id="tab-client" class="tab-content hidden">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ink pb-3 mb-8 sm:mb-12">
+                <h1 class="font-display text-4xl sm:text-6xl 2xl:text-7xl font-semibold tracking-tight leading-none">Clients &amp; collaborators</h1>
+                <p class="text-base sm:text-lg text-muted">Indonesia | Brazil</p>
+            </div>
+
+            <!-- New client: add one span line, the "/" separator appears automatically -->
+            <p class="client-list font-display text-3xl sm:text-5xl 2xl:text-6xl font-semibold tracking-tight leading-[1.15]">
+                <span class="client-item" data-bg="Client/Dongker.jpg">Dongker</span>
+                <span class="client-item" data-bg="Client/Honey World.jpg">Honey World</span>
+                <span class="client-item" data-bg="Client/Pendarra.jpg">Pendarra</span>
+                <span class="client-item" data-bg="Client/Plastisin.jpg">Plastisin</span>
+                <span class="client-item" data-bg="Client/The Couch Club.jpg">The Couch Club</span>
+                <span class="client-item" data-bg="Client/MIRISY.jpg">MIRISY</span>
+                <span class="client-item" data-bg="Client/Bernie.jpg">Bernie</span>
+                <span class="client-item" data-bg="Client/Gummy.jpg">Gummy</span>
+                <span class="client-item" data-bg="Client/LILOLILO.jpg">LILOLILO</span>
+                <span class="client-item" data-bg="Client/Jakarta Fashion Week.jpg">Jakarta Fashion Week</span>
+                <span class="client-item" data-bg="Client/MOTIONBEAST.jpg">MOTIONBEAST</span>
+                <span class="client-item" data-bg="Client/Greedy Dust.jpg">Greedy Dust</span>
+                <span class="client-item" data-bg="Client/Shreya.jpg">Shreya</span>
+                <span class="client-item" data-bg="Client/Saint Club.jpg">Saint Club</span>
+                <span class="client-item" data-bg="Client/Crowdhead.jpg">Crowdhead</span>
+                <span class="client-item" data-bg="Client/SN Records.jpg">SN Records</span>
+                <span class="client-item" data-bg="Client/NOTBADCLUB.jpg">NOTBADCLUB</span>
+                <span class="client-item" data-bg="Client/Movejuice.jpg">Movejuice</span>
+                <span class="client-item" data-bg="Client/Cruising.jpg">Cruising</span>
+                <span class="client-item" data-bg="Client/Hatursukma.jpg">Hatursukma</span>
+                <span class="client-item" data-bg="Client/Endgame.jpg">Endgame</span>
+                <span class="client-item" data-bg="Client/Seraya Group.jpg">Seraya Group</span>
+                <span class="client-item" data-bg="Client/Beer Bintang.jpg">Beer Bintang</span>
+                <span class="client-item" data-bg="Client/Wardah.jpg">Wardah</span>
+                <span class="client-item" data-bg="Client/Deesis.jpg">Deesis</span>
+                <span class="client-item" data-bg="Client/Muda.jpg">Muda</span>
+                <span class="client-item" data-bg="Client/NATALIA KIANTORO.jpg">NATALIA KIANTORO</span>
+                <span class="client-item" data-bg="Client/PONDS.jpg">PONDS</span>
+                <span class="client-item" data-bg="Client/BEAT BOYS.jpg">BEAT BOYS</span>
+            </p>
+            <div class="mt-10 sm:mt-14 pt-4 border-t border-rule grid grid-cols-1 md:grid-cols-12 gap-4 text-sm sm:text-base text-muted">
+                <p class="md:col-span-6 leading-relaxed">
+                    <span class="text-ink">A small note:</span> not every name here was a direct commission. Some of these began as personal projects, and on others I joined as a collaborator within the client’s project team.
+                </p>
+                <p class="md:col-span-4 md:col-start-9 hidden md:block">Hover over a name to see the work.</p>
+                <p class="md:hidden">Tap a name to see the work.</p>
+            </div>
+        </section>
+
+        <!-- ============ CONTACT ============ -->
+        <section id="tab-contact" class="tab-content hidden">
+            <div class="min-h-[55vh] flex flex-col justify-center py-10">
+                <p class="text-base sm:text-lg text-muted mb-4">Let’s create something together.</p>
+                <a href="mailto:riyyadh1@gmail.com" class="font-display text-[11vw] sm:text-7xl lg:text-8xl 2xl:text-9xl font-semibold tracking-tight leading-none break-all sm:break-normal hover:opacity-60 transition-opacity">riyyadh1@gmail.com</a>
+                <div class="pt-8">
+                    <button onclick="copyToClipboard('riyyadh1@gmail.com')" class="inline-flex items-center gap-2 border border-ink rounded-full px-6 py-3 text-sm sm:text-base hover:bg-ink hover:text-paper transition-colors active:scale-95">
+                        <span id="copy-text">Copy email</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-ink">
+        <div class="w-full max-w-[1800px] 4xl:max-w-[2400px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+            <div>&copy; <span id="year">2026</span> Riyyad Harfad Hidayat. All rights reserved.</div>
+            <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="hover:text-ink transition-colors">Back to top</button>
+        </div>
+    </footer>
+
+    <!-- Hover image preview (desktop) -->
+    <div id="hover-preview"><img id="hover-preview-img" alt="" class="block max-w-[340px] max-h-[260px] w-auto h-auto shadow-xl"></div>
+
+    <!-- LIGHTBOX: view a work at full size -->
+    <div id="lightbox" class="fixed inset-0 z-[90] bg-paper hidden flex-col" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-between px-4 sm:px-6 lg:px-10 h-14 sm:h-16 border-b border-ink shrink-0">
+            <p id="lightbox-meta" class="text-sm sm:text-base text-muted truncate pr-4"></p>
+            <button onclick="closeLightbox()" class="text-sm sm:text-base underline underline-offset-4 shrink-0">Close</button>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8">
+            <img id="lightbox-img" alt="" class="max-w-full max-h-full object-contain">
+        </div>
+        <h2 id="lightbox-title" class="font-display text-2xl sm:text-4xl font-semibold tracking-tight px-4 sm:px-6 lg:px-10 pb-6 shrink-0"></h2>
+    </div>
+
+    <!-- SCRIPT & DATA PROJECT -->
+    <script>
+        // =====================================================
+        // MASTER CONFIG DATA PROJECT
+        // Add new works here, same format as before:
+        // { title: '...', tag: '...', type: 'STUDIO' / 'INDEPENDENT', imgUrl: 'Folder/file.gif' }
+        // =====================================================
+        const projectsData = {
+            MOTION: {
+                client: [
+                    { title: 'DONGKER - TAKBIR TERDENGAR KEJAM', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/DONGKER_TAKBIRTERDENGARKEJAM.gif' },
+                    { title: 'BALCONY SHOWCASE', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/BALCONY_SHOWCASE.gif' },
+                    { title: 'LALAFEST 2026 TEASER', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/LALAFEST26_TEASER.gif' },
+                    { title: 'MUDA SWARNA', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/MUDA_SWARNA.gif' },
+                    { title: 'NBC CROWD', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/NBCCROWD.gif' },
+                    { title: 'NOTBADCLUB ADS', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/NOTBADCLUB_Ads.gif' },
+                    { title: 'BERNIE SINGLE PROMO', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/BERNIE_SINGLEPROMO.gif' },
+                    { title: 'ARA - AMA COMPETITION', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/AMA_AMA.gif' },
+                    { title: 'ARA - PENDAR 2026', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/AMA_PENDAR.gif' },
+                    { title: 'WARDAH - JMFW 2026', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/WARDAH_JMFW26.gif' },
+                    { title: 'SAKABUANA', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/SAKABUANA.gif' },
+                    { title: 'PONDS - JFW 2026', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/PONDS_JFW26.gif' },
+                    { title: 'INDONESIA MODS MAY DAY 2026', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/IMMD 26.gif' },
+                    { title: 'Asia Afrika Festival 2026', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/Asia Afrika Festival 2026.gif' },
+                    { title: 'MARC MODS HI FIDELITY', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/MARCHMODS.gif' },
+                    { title: 'I hope this HOUSE...', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/I hope this HOUSE....gif' },
+                    { title: 'MUDA - Jakarta Fashion Week 2027', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/Muda JFW2027.gif' },
+                    { title: 'Fashion Force - Jakarta Fashion Week 2027', tag: 'MOTION GRAPHIC', type: 'STUDIO', imgUrl: 'Motion/Jakarta Fashion Week 2027 Fashion Force.gif' },
+                    { title: 'INFUSERYHTM', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/INFUSERYHTM.gif' },
+                    { title: 'COMMON SOUND', tag: 'MOTION GRAPHIC', type: 'INDEPENDENT', imgUrl: 'Motion/COMMON SOUND.gif' }
+                ],
+                personal: [
+                    { title: 'MAPPING MOTIONBEAST', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Motion/MAPPING SENDIRI.gif' }
+                ]
+            },
+            '3D': {
+                client: [
+                    { title: 'DONGKER - SEDIH MEMANDANG MIMPI', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/DONGKER_Sedihmemandangmimpi.gif' },
+                    { title: 'HONEY WORLD - STEPPIN ROLLIN', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/HONEY_SteppinRollin.gif' },
+                    { title: 'DONGKER - LAMUNAN RINGAN DI SINGAPURA', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/DONGKER_Lamunanringandisingapura.gif' },
+                    { title: 'When the Forest Became a Toy', tag: 'EXHIBITION', type: 'INDEPENDENT', imgUrl: '3D/When the Forest Became a Toy.gif' },
+                    { title: 'Perpetual Turn', tag: 'EXHIBITION', type: 'INDEPENDENT', imgUrl: '3D/Perpetual Turn.gif' },
+                    { title: 'GREEDY DUST - SAESTU EXHIBITION', tag: 'EXHIBITION', type: 'INDEPENDENT', imgUrl: '3D/GREEDY DUST_EXHIBITION SAESTU.gif' },
+                    { title: 'PLASTISIN SHOWCASE', tag: '3D GENERALIST', type: 'STUDIO', imgUrl: '3D/PLASTISIN_SHOWCASE.gif' },
+                    { title: 'GUMMY - CHASE', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/GUMMY_CHASE.gif' },
+                    { title: 'HONEY WORLD', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/HONEY WORLD.gif' },
+                    { title: 'SENANDUNG DI BATAS MIMPI', tag: '3D GENERALIST', type: 'INDEPENDENT', imgUrl: '3D/Senandung di Batas Mimpi.gif' },
+                    { title: 'CASE - RINGGHILLS', tag: '3D PRINT', type: 'INDEPENDENT', imgUrl: '3D/CASE_Ringghills.jpg' },
+                    { title: 'SOUNDPICK', tag: '3D GENERALIST', type: 'STUDIO', imgUrl: '3D/SOUNDPICK.gif' },
+                    { title: 'OFF MAPPING 2026      ', tag: '3D GENERALIST', type: 'STUDIO', imgUrl: '3D/OFF MAPPING.gif' },
+                    { title: 'JFW NATALIA KIANTORO', tag: '3D ANIMATION', type: 'STUDIO', imgUrl: '3D/NATALIA KIANTORO.gif' },
+                    { title: 'OTHERSIDE STUDIO', tag: '3D ANIMATION', type: 'INDEPENDENT', imgUrl: '3D/OTHERSIDESTUDIO.gif' },
+                    { title: 'BEER BINTANG - ANAMORPHIC DRINK', tag: '3D GENERALIST', type: 'STUDIO', imgUrl: '3D/BEERBINTANG_ANAMORPHIC DRINK.gif' }
+                ],
+                personal: [
+                    { title: 'GEESE', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/GEESE_RESPONDING TO THE SONGS.gif' },
+                    { title: 'ROSALíA', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/ROSALIA.gif' },
+                    { title: 'RRAG', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/RRAG.gif' },
+                    { title: 'PORIS', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/PORIS.gif' },
+                    { title: 'POLITIK? 1', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/POLITIK 1.gif' },
+                    { title: 'POLITIK? 2', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/POLITIK 2.gif' },
+                    { title: 'CLAIRO - LOVE SONG', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/CLAIRO_LOVE SONG.gif' },
+                    { title: 'JANNABI - DREAMS BOOKS POWER AND WALLS', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/JANNABI_DREAMS BOOKS POWER AND WALLS.gif' },
+                    { title: 'FEAST - MEMBANGUN DAN MENGHANCURKAN', tag: '3D ARTWORK', type: 'INDEPENDENT', imgUrl: '3D/FEAST_MNM.gif' }
+                ]
+            },
+            GRAPHIC: {
+                client: [
+                    { title: 'Riyyad*s Zine Rumah?/Rumah', tag: 'PRINT', type: 'INDEPENDENT', imgUrl: 'Design/Riyyad Zine Rumah.gif' },
+                    { title: 'RISA SIANIPAR - ZIARAH', tag: 'STORYBOARD', type: 'INDEPENDENT', imgUrl: 'Design/RISA SIANIPAR_ZIARAH.gif' },
+                    { title: 'RUSHBITE', tag: 'PRINT & BRANDING', type: 'INDEPENDENT', imgUrl: 'Design/RUSHBITE.jpg' },
+                    { title: 'ROOTED', tag: 'EXHIBITION', type: 'INDEPENDENT', imgUrl: 'Design/Riyyad_ROOTED_PSCT-04.png' },
+                    { title: 'HOUSE', tag: 'EXHIBITION', type: 'INDEPENDENT', imgUrl: 'Design/HOUSE_PALESTINE_HOUSE.png' }
+                ],
+                personal: []
+            },
+            TD_CODE: {
+                client: [
+                    { title: 'DONGKER - ACAB', tag: 'TOUCHDESIGNER', type: 'INDEPENDENT', imgUrl: 'Td_code/DONGKER_ACAB.gif' },
+                    { title: 'Potrait of Tin*s Family', tag: 'TOUCHDESIGNER', type: 'INDEPENDENT', imgUrl: 'Td_code/Potrait of Tins Family.gif' },
+                    { title: 'DONGKER - POL?', tag: 'TOUCHDESIGNER', type: 'INDEPENDENT', imgUrl: 'Td_code/DONGKER_Polri.gif' },
+                    { title: 'DONGKER - FACE SWAP?', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/DONGKER_FACE SWAP.gif' },
+                    { title: 'BASICK LOGO REACTIVE', tag: 'TOUCHDESIGNER', type: 'INDEPENDENT', imgUrl: 'Td_code/BASICK_LOGOREACTIVE.gif' }
+                ],
+                personal: [
+                    { title: 'FEAST - MEMBANGUN DAN MENGHANCURKAN', tag: 'TOUCHDESIGNER', type: 'INDEPENDENT', imgUrl: 'Td_code/FEAST_MEMBANGUN.gif' },
+                    { title: 'Boris Acket Lights Simulation', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/FRED_LIGHTS.gif' },
+                    { title: 'WHITECHORUS', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/WHITECHORUS_RESPON TO SONG.gif' },
+                    { title: 'MELANKOLIA IN RETRO', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/MELANKOLIAINRETRO.gif' },
+                    { title: 'FEAST CHRONOGRAPHITE', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/FEAST_Chronographite.gif' },
+                    { title: 'Lomba Sihir Electronic Divison, 20 Covers', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/Lomba Sihir Electronic Divison, 20 Covers.gif' },
+                    { title: 'Jakarta 1 Week', tag: 'HTML', type: 'INDEPENDENT', imgUrl: 'Td_code/JAKARTA1WEEK.gif' }
+                ]
+            },
+            VIDEO: {
+                client: [
+                    { title: 'CRUISING LIVE SESSION', tag: 'VIDEO PRODUCTION', type: 'INDEPENDENT', imgUrl: 'Video/Cruising Live Session.gif' },
+                    { title: 'LILOLILO LIVE SESSION', tag: 'COLOR GRADING', type: 'INDEPENDENT', imgUrl: 'Video/LILOLILO Live Session.gif' },
+                    { title: 'BERNIE SINGLE PROMO', tag: 'VIDEO PRODUCTION', type: 'INDEPENDENT', imgUrl: 'Video/BERNIE Single Promo.gif' },
+                    { title: 'MOVEJUICE Vapefest 2025', tag: 'VIDEO PRODUCTION', type: 'INDEPENDENT', imgUrl: 'Video/MOVEJUICE Vapefest 2025.gif' },
+                    { title: 'SENANDUNG DI BATAS MIMPI', tag: 'COLOR GRADING', type: 'INDEPENDENT', imgUrl: 'Video/Senandung di Batas Mimpi.gif' },
+                    { title: 'DWAY X SN RECORDS', tag: 'VIDEO PRODUCTION', type: 'INDEPENDENT', imgUrl: 'Video/DWAY X SN RECORDS.gif' },
+                    { title: 'PENDARRA LIVE SESSION', tag: 'COLOR GRADING', type: 'INDEPENDENT', imgUrl: 'Video/PENDARRA_LIVE SESSION.gif' }
+                ],
+                personal: []
+            },
+            PHOTO: {
+                client: [
+                    { title: 'BERNIE TSHIRT', tag: 'ADS', type: 'INDEPENDENT', imgUrl: 'Photo/BERNIE_TSHIRT.jpg' },
+                    { title: 'HONEY STEPPIN ROLLIN', tag: 'RELEASE ANC', type: 'INDEPENDENT', imgUrl: 'Photo/HONEY_RELEASE.jpg' },
+                    { title: 'CASECADE', tag: 'PICTURE PROFILE', type: 'INDEPENDENT', imgUrl: 'Photo/CASECADE_PictureProfile.jpg' },
+                    { title: 'BERNIE', tag: 'PICTURE PROFILE', type: 'INDEPENDENT', imgUrl: 'Photo/BERNIE_PictureProfile.jpg' },
+                    { title: 'RIMA INI MEKAR DI BANDUNG', tag: 'SHOWCASE', type: 'STUDIO', imgUrl: 'Photo/CRUISING_Rima ini Mekar di Bandung.jpg' },
+                    { title: 'SHREYA - CHERIOS', tag: 'ADS', type: 'INDEPENDENT', imgUrl: 'Photo/SHREYA_Cherios.jpg' }
+                ],
+                personal: []
+            }
+        };
+
+        // Filter button names. If you add a new category to projectsData,
+        // add its display name here (if you forget, the key name is used).
+        const categoryLabels = {
+            MOTION: 'Motion',
+            '3D': '3D',
+            GRAPHIC: 'Graphic',
+            TD_CODE: 'TD / Code',
+            VIDEO: 'Video',
+            PHOTO: 'Photo'
+        };
+
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const labelOf = cat => categoryLabels[cat] || cat;
+        const niceCase = s => s.charAt(0) + s.slice(1).toLowerCase();
+        const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        // Every project in one list (used by the slideshow & the index)
+        function getAllProjectsFlat() {
+            let all = [];
+            Object.keys(projectsData).forEach(cat => {
+                projectsData[cat].client.forEach(p => all.push({ ...p, cat, group: 'client' }));
+                projectsData[cat].personal.forEach(p => all.push({ ...p, cat, group: 'personal' }));
+            });
+            return all;
+        }
+        const allProjects = getAllProjectsFlat();
+
+        // ---------- SLIDESHOW ----------
+        let currentSlide = 0;
+        let randomSlides = [];
+        let slideTimer = null;
+
+        function initRandomSlideshow() {
+            randomSlides = [...allProjects].sort(() => 0.5 - Math.random()).slice(0, 8);
+            const wrapper = document.getElementById('slides-wrapper');
+            wrapper.innerHTML = randomSlides.map((item, idx) => `
+                <div class="slide-item ${idx === 0 ? 'active-slide' : ''} absolute inset-0">
+                    <img src="${esc(item.imgUrl)}" alt="${esc(item.title)}" class="w-full h-full object-cover" ${idx > 1 ? 'loading="lazy"' : ''}>
+                </div>
+            `).join('');
+            wrapper.onclick = () => openLightbox(randomSlides[currentSlide]);
+            updateSlides();
+            restartTimer();
+        }
+
+        function updateSlides() {
+            document.querySelectorAll('.slide-item').forEach((slide, i) => {
+                slide.classList.toggle('active-slide', i === currentSlide);
+            });
+            const item = randomSlides[currentSlide];
+            if (!item) return;
+            document.getElementById('slide-title').textContent = item.title.trim();
+            document.getElementById('slide-meta').textContent = `${labelOf(item.cat)}, ${item.tag}`;
+            document.getElementById('slide-counter').textContent =
+                `${String(currentSlide + 1).padStart(2, '0')} / ${String(randomSlides.length).padStart(2, '0')}`;
+        }
+
+        function nextSlide() {
+            if (!randomSlides.length) return;
+            currentSlide = (currentSlide + 1) % randomSlides.length;
+            updateSlides(); restartTimer();
+        }
+        function prevSlide() {
+            if (!randomSlides.length) return;
+            currentSlide = (currentSlide - 1 + randomSlides.length) % randomSlides.length;
+            updateSlides(); restartTimer();
+        }
+        function goToSlide(index) { currentSlide = index; updateSlides(); restartTimer(); }
+        function restartTimer() { clearInterval(slideTimer); slideTimer = setInterval(nextSlide, 5000); }
+
+        // ---------- FILTER ----------
+        let activeCategory = 'ALL';
+
+        function renderFilterBar() {
+            const bar = document.getElementById('filter-bar');
+            const cats = ['ALL', ...Object.keys(projectsData)];
+            bar.innerHTML = cats.map(cat => {
+                const count = cat === 'ALL' ? allProjects.length
+                    : projectsData[cat].client.length + projectsData[cat].personal.length;
+                const label = cat === 'ALL' ? 'All' : labelOf(cat);
+                return `<button data-cat="${esc(cat)}" class="filter-btn text-muted hover:text-ink transition-colors">${esc(label)}<sup class="text-xs ml-0.5">${count}</sup></button>`;
+            }).join('');
+            bar.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => filterProjects(btn.dataset.cat));
+            });
+        }
+
+        let filterTimer = null;
+
+        function filterProjects(category, instant) {
+            activeCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const on = btn.dataset.cat === category;
+                btn.classList.toggle('is-active', on);
+                btn.classList.toggle('text-muted', !on);
+            });
+
+            const content = document.getElementById('work-content');
+            clearTimeout(filterTimer);
+            if (instant) { renderWork(category); return; }
+            content.classList.add('is-fading');
+            filterTimer = setTimeout(() => {
+                renderWork(category);
+                requestAnimationFrame(() => content.classList.remove('is-fading'));
+            }, 220);
+        }
+
+        function renderWork(category) {
+            const categoryView = document.getElementById('category-view');
+            if (category === 'ALL') {
+                categoryView.classList.add('hidden');
+                document.getElementById('index-title').textContent = 'All works';
+            } else {
+                categoryView.classList.remove('hidden');
+                const data = projectsData[category];
+                renderStrip('client', data.client);
+                renderStrip('personal', data.personal);
+                document.getElementById('index-title').textContent = `All ${labelOf(category)} works`;
+            }
+            renderIndex(category);
+        }
+
+        // Horizontal scrolling row of works (like "Watch at home")
+        function renderStrip(prefix, items) {
+            const block = document.getElementById(`${prefix}-section-block`);
+            const grid = document.getElementById(`${prefix}-grid`);
+            document.getElementById(`${prefix}-count-badge`).textContent = `${items.length} ${items.length === 1 ? 'work' : 'works'}`;
+            if (!items.length) { block.classList.add('hidden'); grid.innerHTML = ''; return; }
+            block.classList.remove('hidden');
+            grid.innerHTML = items.map((item, i) => `
+                <button data-i="${i}" class="strip-card group snap-start shrink-0 w-min text-left">
+                    <div class="h-[220px] sm:h-[280px] 2xl:h-[340px] bg-wash overflow-hidden">
+                        <img src="${esc(item.imgUrl)}" alt="${esc(item.title)}" loading="lazy" class="h-full w-auto min-w-[160px] max-w-none object-cover group-hover:opacity-85 transition-opacity">
+                    </div>
+                    <p class="font-medium text-[15px] sm:text-base mt-3 leading-snug">${esc(item.title.trim())}</p>
+                    <p class="text-sm text-muted">${esc(item.tag)}</p>
+                </button>
+            `).join('');
+            grid.querySelectorAll('.strip-card').forEach(card => {
+                card.addEventListener('click', () => openLightbox({ ...items[card.dataset.i], cat: activeCategory }));
+            });
+        }
+
+        function scrollStrip(id, dir) {
+            const el = document.getElementById(id);
+            el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+        }
+
+        // Index list (like "All films")
+        function renderIndex(category) {
+            const list = document.getElementById('index-list');
+            const items = category === 'ALL' ? allProjects : allProjects.filter(p => p.cat === category);
+            let lastCat = null;
+            list.innerHTML = items.map((item, i) => {
+                const showCat = item.cat !== lastCat;
+                lastCat = item.cat;
+                return `
+                    ${showCat ? `<p class="md:hidden font-display text-lg font-semibold pt-6 pb-2 border-b border-ink">${esc(labelOf(item.cat))}</p>` : ''}
+                    <button data-i="${i}" data-img="${esc(item.imgUrl)}" class="index-row w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[9rem_minmax(0,2.4fr)_minmax(0,1.3fr)_8rem_8rem] gap-x-6 gap-y-0.5 items-baseline py-3 md:py-3.5 border-b border-rule transition-colors">
+                        <span class="hidden md:block font-display text-lg font-semibold">${showCat ? esc(labelOf(item.cat)) : ''}</span>
+                        <span class="text-base sm:text-lg font-medium leading-snug">${esc(item.title.trim())}</span>
+                        <span class="text-sm md:text-base text-muted md:text-current text-right md:text-left">${esc(item.tag)}</span>
+                        <span class="hidden md:block">${item.group === 'client' ? 'Client' : 'Personal'}</span>
+                        <span class="hidden md:block">${esc(niceCase(item.type))}</span>
+                    </button>
+                `;
+            }).join('');
+            list.querySelectorAll('.index-row').forEach(row => {
+                row.addEventListener('click', () => openLightbox(items[row.dataset.i]));
+                attachPreview(row, row.dataset.img);
+            });
+        }
+
+        // ---------- HOVER PREVIEW (desktop only) ----------
+        const preview = document.getElementById('hover-preview');
+        const previewImg = document.getElementById('hover-preview-img');
+
+        function movePreview(e) {
+            const w = preview.offsetWidth || 300, h = preview.offsetHeight || 220;
+            let x = e.clientX + 24, y = e.clientY - h / 2;
+            if (x + w > window.innerWidth - 12) x = e.clientX - w - 24;
+            y = Math.max(12, Math.min(y, window.innerHeight - h - 12));
+            preview.style.transform = `translate(${x}px, ${y}px)`;
+        }
+        function attachPreview(el, src) {
+            if (!canHover || !src) return;
+            el.addEventListener('mouseenter', e => { previewImg.src = src; preview.classList.add('show'); movePreview(e); });
+            el.addEventListener('mousemove', movePreview);
+            el.addEventListener('mouseleave', () => preview.classList.remove('show'));
+        }
+
+        // ---------- LIGHTBOX ----------
+        function openLightbox(item) {
+            if (!item) return;
+            preview.classList.remove('show');
+            document.getElementById('lightbox-img').src = item.imgUrl;
+            document.getElementById('lightbox-img').alt = item.title;
+            document.getElementById('lightbox-title').textContent = item.title.trim();
+            const parts = [];
+            if (item.cat && item.cat !== 'ALL') parts.push(labelOf(item.cat));
+            if (item.tag) parts.push(item.tag);
+            if (item.type) parts.push(niceCase(item.type));
+            document.getElementById('lightbox-meta').textContent = parts.join(', ');
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('hidden'); lb.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            lb.classList.add('hidden'); lb.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeLightbox();
+            if (!document.getElementById('lightbox').classList.contains('hidden')) return;
+            if (currentTab === 'welcome') {
+                if (e.key === 'ArrowRight') nextSlide();
+                if (e.key === 'ArrowLeft') prevSlide();
+            }
+        });
+
+        // ---------- TICKER (rotating words on the Welcome opening) ----------
+        // The Work column uses the category names, the Client column uses your client list.
+        // You can change the Profile & Contact words here.
+        const tickerWords = {
+            work: () => Object.keys(projectsData).map(labelOf),
+            profile: () => ['Biography', 'Exhibitions', 'Experience', 'Iyyad'],
+            client: () => [...document.querySelectorAll('.client-item')].map(el => el.textContent.trim()),
+            contact: () => ['Email', 'Collaborate', 'Commission', 'Say hello']
+        };
+
+        function initTickers() {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            document.querySelectorAll('.ticker').forEach((box, col) => {
+                const words = tickerWords[box.dataset.set]();
+                if (!words.length) return;
+                let i = 0;
+                box.innerHTML = `<span>${esc(words[0])}</span>`;
+                if (reduce || words.length < 2) return;
+
+                const tick = () => {
+                    // Skip while the browser tab is in the background or Welcome is hidden,
+                    // so words never pile up on top of each other.
+                    if (document.hidden || box.offsetParent === null) return;
+                    i = (i + 1) % words.length;
+
+                    // Keep only the word that is currently showing
+                    const spans = [...box.querySelectorAll('span')];
+                    const current = spans.pop();
+                    spans.forEach(sp => sp.remove());
+
+                    const next = document.createElement('span');
+                    next.className = 'in';
+                    next.textContent = words[i];
+                    box.appendChild(next);
+                    void next.offsetWidth; // apply the start position before animating
+                    next.classList.remove('in');
+                    if (current) {
+                        current.classList.add('out');
+                        setTimeout(() => current.remove(), 650);
+                    }
+                };
+                setTimeout(() => setInterval(tick, 2400), 2400 + col * 300);
+            });
+        }
+
+        // ---------- INTRO ----------
+        window.addEventListener('DOMContentLoaded', () => {
+            const introScreen = document.getElementById('intro-screen');
+            const introText = document.getElementById('intro-text');
+            const words = ['Hello'];
+            let index = 0;
+
+            function showNextWord() {
+                if (index < words.length) {
+                    introText.innerText = words[index];
+                    introText.classList.remove('opacity-0', 'translate-y-2');
+                    introText.classList.add('opacity-100', 'translate-y-0');
+                    setTimeout(() => {
+                        introText.classList.remove('opacity-100', 'translate-y-0');
+                        introText.classList.add('opacity-0', '-translate-y-2');
+                        index++;
+                        setTimeout(showNextWord, 600);
+                    }, 2000);
+                } else {
+                    introScreen.style.opacity = '0';
+                    introScreen.style.pointerEvents = 'none';
+                    setTimeout(() => { introScreen.style.display = 'none'; }, 800);
+                }
+            }
+            setTimeout(showNextWord, 500);
+
+            renderFilterBar();
+            initTickers();
+            initRandomSlideshow();
+            filterProjects('ALL', true);
+
+            const start = location.hash.replace('#', '');
+            if (TABS.includes(start) && start !== 'welcome') switchTab(start, true);
+        });
+
+        // ---------- TAB (smooth fade out, then fade in) ----------
+        const TABS = ['welcome', 'work', 'profile', 'client', 'contact'];
+        let currentTab = 'welcome';
+        let tabTimer = null;
+
+        function setActiveNav(tabId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const on = link.id === `nav-${tabId}`;
+                link.classList.toggle('is-active', on);
+                link.classList.toggle('text-muted', !on);
+            });
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('active-tab', 'tab-leaving');
+            });
+            const target = document.getElementById(`tab-${tabId}`);
+            target.classList.remove('hidden');
+            target.classList.add('active-tab');
+        }
+
+        function switchTab(tabId, instant) {
+            if (!TABS.includes(tabId)) return;
+            preview.classList.remove('show');
+            setActiveNav(tabId);
+            if (tabId === currentTab) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const leaving = document.getElementById(`tab-${currentTab}`);
+            currentTab = tabId;
+            clearTimeout(tabTimer);
+
+            if (instant) { showTab(tabId); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+
+            leaving.classList.add('tab-leaving');
+            tabTimer = setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                showTab(tabId);
+            }, 220);
+        }
+
+        // ---------- CLIENTS: hover = preview, tap (phone) = open full size ----------
+        document.querySelectorAll('.client-item').forEach(item => {
+            const bgUrl = item.getAttribute('data-bg');
+            attachPreview(item, bgUrl);
+            item.addEventListener('click', () => {
+                if (!canHover) openLightbox({ title: item.textContent, imgUrl: bgUrl, cat: 'ALL' });
+            });
+        });
+
+        // ---------- LIGHT / DARK MODE ----------
+        function updateThemeButton() {
+            const dark = document.documentElement.classList.contains('dark');
+            const btn = document.getElementById('theme-toggle');
+            const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+        }
+        function toggleTheme() {
+            const root = document.documentElement;
+            root.classList.add('theme-anim');
+            const dark = root.classList.toggle('dark');
+            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeButton();
+            setTimeout(() => root.classList.remove('theme-anim'), 400);
+        }
+        updateThemeButton();
+
+        // ---------- COPY EMAIL ----------
+        function copyToClipboard(text) {
+            const done = () => {
+                const t = document.getElementById('copy-text');
+                const original = t.innerText;
+                t.innerText = 'Copied!';
+                setTimeout(() => { t.innerText = original; }, 2000);
+            };
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+            } else { fallbackCopy(text, done); }
+        }
+        function fallbackCopy(text, done) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            done();
+        }
+
+        document.getElementById('year').innerText = new Date().getFullYear();
+    </script>
+</body>
+</html>
